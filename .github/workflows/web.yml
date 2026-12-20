@@ -50,7 +50,7 @@ jobs:
         working-directory: app
         run: |
           NEW=$(cat version.txt)
-          OLD=$(curl -s https://lonisbouss-cmyk.github.io/cap-infirmier/version.txt || true)
+          OLD=$(curl -s https://caplb-app.github.io/cap-infirmier/version.txt || true)
           echo "Version en ligne : $OLD / Snack : $NEW"
           if [ "$NEW" = "$OLD" ] && [ "${{ github.event_name }}" = "schedule" ]; then echo "changed=false" >> $GITHUB_OUTPUT; else echo "changed=true" >> $GITHUB_OUTPUT; fi
       - name: Installer les dependances
