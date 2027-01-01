@@ -64,6 +64,12 @@ jobs:
       - name: Preparer le projet Android
         working-directory: app
         run: CI=1 npx expo prebuild --platform android
+      - name: Activer la reduction et l'obscurcissement du code (R8)
+        working-directory: app/android
+        run: |
+          printf '\nandroid.enableMinifyInReleaseBuilds=true\nandroid.enableShrinkResourcesInReleaseBuilds=true\n' >> gradle.properties
+          printf '\n-keep class com.reactnativeandroidwidget.** { *; }\n-keep class com.horcrux.svg.** { *; }\n-keep class expo.modules.** { *; }\n' >> app/proguard-rules.pro
+          tail -n 5 gradle.properties
       - name: Compiler et signer l'AAB
         working-directory: app/android
         run: |
@@ -78,5 +84,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/android/app/build/outputs/bundle/release/app-release.aab CAP-Infirmier.aab
+          cp app/android/app/build/outputs/mapping/release/mapping.txt CAP-Infirmier-mapping.txt || true
           gh release delete aab --yes --cleanup-tag -R ${{ github.repository }} || true
-          gh release create aab CAP-Infirmier.aab -R ${{ github.repository }} --title "CAP Infirmier - version Play Store (AAB)" --notes "Fichier a importer dans la Google Play Console." --prerelease
+          gh release create aab CAP-Infirmier.aab $(ls CAP-Infirmier-mapping.txt 2>/dev/null) -R ${{ github.repository }} --title "CAP Infirmier - version Play Store (AAB)" --notes "Fichier a importer dans la Google Play Console. Le fichier mapping.txt sert a la desobscurcissement (a joindre a la version dans la Console)." --prerelease
