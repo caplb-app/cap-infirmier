@@ -13,8 +13,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           mkdir w && cd w
-          gh release download aab -R $REPO -p CAP-Infirmier.aab
+          gh release download aab -R $REPO -p CAP-Infirmier.aab -p CAP-Infirmier-mapping.txt
           git init -q -b aabfile
           git config user.name bot && git config user.email bot@example.com
-          git add CAP-Infirmier.aab && git commit -qm aab
+          git add CAP-Infirmier.aab CAP-Infirmier-mapping.txt && git commit -qm aab
           git push -f https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git aabfile
